@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quiz Éducatifs Sérieux</title>
+<style>
+  /* RESET */
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin:0; padding:0;
+    background: #121212;
+    color: #eee;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    background: #1f1f1f;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  #btn-login {
+    background: transparent;
+    border: 1.5px solid #4caf50;
+    color: #4caf50;
+    padding: 0.4rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  #btn-login:hover {
+    background: #4caf50;
+    color: #121212;
+  }
+  #hamburger {
+    cursor: pointer;
+    width: 28px;
+    height: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  #hamburger div {
+    height: 3.5px;
+    background: #4caf50;
+    border-radius: 3px;
+  }
+
+  #sidebar {
+    position: fixed;
+    top: 0; right: -260px;
+    width: 260px;
+    height: 100vh;
+    background: #222;
+    box-shadow: -3px 0 8px rgba(0,0,0,0.6);
+    padding: 2rem 1rem;
+    transition: right 0.3s ease;
+    z-index: 20;
+    overflow-y: auto;
+  }
+  #sidebar.open {
+    right: 0;
+  }
+  #sidebar h2 {
+    color: #4caf50;
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+  #sidebar ul {
+    list-style: none;
+    padding: 0;
+  }
+  #sidebar ul li {
+    margin-bottom: 1rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 5px;
+    color: #ccc;
+    font-weight: 600;
+  }
+  #sidebar ul li:hover {
+    background: #4caf50;
+    color: #121212;
+  }
+
+  main {
+    flex: 1;
+    padding: 2rem;
+    max-width: 1000px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  #search-bar {
+    width: 100%;
+    padding: 0.6rem 1rem;
+    font-size: 1rem;
+    border-radius: 25px;
+    border: none;
+    margin-bottom: 2rem;
+    outline: none;
+    color: #121212;
+  }
+
+  #lessons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(150px,1fr));
+    gap: 1.5rem;
+  }
+  .lesson {
+    padding: 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 1.1rem;
+    user-select: none;
+    transition: transform 0.2s ease;
+    color: #121212;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  }
+  .lesson:hover {
+    transform: scale(1.05);
+  }
+
+  /* Couleurs différentes par leçon */
+  .lesson.francais { background: #f44336; }
+  .lesson.maths { background: #2196F3; }
+  .lesson.anglais { background: #ff9800; }
+  .lesson.histoire { background: #9c27b0; }
+  .lesson.sciences { background: #4caf50; }
+  .lesson.geographie { background: #3f51b5; }
+
+  #sub-lessons {
+    margin-top: 1rem;
+  }
+  #sub-lessons h3 {
+    color: #4caf50;
+    margin-bottom: 1rem;
+  }
+  #sub-lessons ul {
+    list-style: none;
+    padding: 0;
+    max-width: 400px;
+  }
+  #sub-lessons ul li {
+    background: #333;
+    margin-bottom: 0.8rem;
+    padding: 0.8rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  #sub-lessons ul li:hover {
+    background: #4caf50;
+    color: #121212;
+  }
+
+  /* Quiz container */
+  #quiz-container {
+    margin-top: 2rem;
+    max-width: 700px;
+  }
+  #quiz-container h3 {
+    margin-bottom: 1rem;
+    color: #4caf50;
+  }
+  .question {
+    background: #222;
+    padding: 1rem 1.2rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+  .answers {
+    display: flex;
+    flex-direction: column;
+  }
+  .answer {
+    background: #333;
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.6rem;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+    font-weight: 600;
+    transition: background 0.2s ease;
+  }
+  .answer:hover {
+    background: #4caf50;
+    color: #121212;
+  }
+  .answer.selected {
+    background: #4caf50;
+    color: #121212;
+  }
+  #quiz-footer {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+  }
+  button {
+    cursor: pointer;
+    background: #4caf50;
+    border: none;
+    color: #121212;
+    font-weight: 700;
+    padding: 0.7rem 1.5rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: background 0.3s ease;
+  }
+  button:disabled {
+    background: #777;
+    cursor: not-allowed;
+  }
+  button:hover:not(:disabled) {
+    background: #388e3c;
+  }
+  #result {
+    margin-top: 1.5rem;
+    font-weight: 700;
+    font-size: 1.2rem;
+    background: #222;
+    padding: 1rem;
+    border-radius: 8px;
+    max-width: 700px;
+  }
+  #competences {
+    margin-top: 1rem;
+    max-width: 700px;
+    background: #222;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button id="btn-login">Se connecter / Créer un compte</button>
+  <div id="hamburger" title="Afficher les catégories">
+    <div></div><div></div><div></div>
+  </div>
+</header>
+
+<div id="sidebar">
+  <h2>Catégories</h2>
+  <ul id="categories-list"></ul>
+</div>
+
+<main>
+  <input type="search" id="search-bar" placeholder="Rechercher une leçon..." autocomplete="off" />
+
+  <div id="lessons"></div>
+
+  <section id="sub-lessons" style="display:none;">
+    <h3>Sous-leçons</h3>
+    <ul id="sub-lessons-list"></ul>
+  </section>
+
+  <section id="quiz-container" style="display:none;">
+    <h3 id="quiz-title"></h3>
+    <div id="question-container"></div>
+    <div id="quiz-footer">
+      <button id="prev-question">Question précédente</button>
+      <button id="next-question">Question suivante</button>
+      <button id="finish-quiz">Terminer</button>
+    </div>
+    <div id="result" style="display:none;"></div>
+    <div id="competences" style="display:none;"></div>
+  </section>
+</main>
+
+<script>
+(() => {
+  // Données du site - catégories, leçons, sous-leçons, quizs (extraits, tu peux compléter)
+  const data = {
+    "Français": {
+      color: "#f44336",
+      lessons: {
+        "Grammaire": {
+          quizzes: [
+            // Exemple 30 questions
+            { type: "single", question: "Quel est le sujet dans la phrase : 'Le chat dort.' ?", options: ["Le chat", "dort", "sur le canapé", "chat"], answer: ["Le chat"] },
+            { type: "multiple", question: "Quels sont les adjectifs dans : 'Un petit chat noir' ?", options: ["Un", "petit", "chat", "noir"], answer: ["petit", "noir"] },
+            { type: "truefalse", question: "La phrase 'Je mange une pomme' est au présent.", answer: true },
+            // ... compléter jusqu'à 30
+          ],
+          competences: [
+            "Identifier le sujet d'une phrase",
+            "Reconnaître les adjectifs",
+            "Conjuguer au présent"
+          ]
+        },
+        "Orthographe": {
+          quizzes: [
+            { type: "single", question: "Quelle est la bonne orthographe ?", options: ["chateau", "château", "chateaux", "châteaux"], answer: ["château"] },
+            // ... compléter
+          ],
+          competences: ["Orthographe correcte des mots usuels"]
+        }
+      }
+    },
+    "Mathématiques": {
+      color: "#2196F3",
+      lessons: {
+        "Multiples de 10": {
+          quizzes: [
+            { type: "single", question: "Quel est le multiple de 10 ?", options: ["12", "30", "33", "27"], answer: ["30"] },
+            { type: "truefalse", question: "50 est un multiple de 10.", answer: true },
+            { type: "multiple", question: "Quels sont les multiples de 10 ?", options: ["10", "15", "20", "25"], answer: ["10", "20"] },
+            // ... compléter
+          ],
+          competences: [
+            "Reconnaître les multiples de 10",
+            "Appliquer la notion de multiple"
+          ]
+        },
+        "Additions": {
+          quizzes: [
+            { type: "single", question: "Combien font 7 + 5 ?", options: ["11", "12", "13", "14"], answer: ["12"] },
+            { type: "truefalse", question: "La somme de 2 et 2 est 5.", answer: false },
+            // ... compléter
+          ],
+          competences: ["Addition de nombres entiers", "Calcul mental"]
+        }
+      }
+    },
+    "Anglais": {
+      color: "#ff9800",
+      lessons: {
+        "Vocabulaire": {
+          quizzes: [
+            { type: "single", question: "Comment dit-on 'Bonjour' en anglais ?", options: ["Hello", "Goodbye", "Please", "Thanks"], answer: ["Hello"] },
+            // ... compléter
+          ],
+          competences: ["Connaître le vocabulaire de base"]
+        }
+      }
+    },
+    "Histoire": {
+      color: "#9c27b0",
+      lessons: {
+        "Révolution française": {
+          quizzes: [
+            { type: "single", question: "En quelle année a eu lieu la Révolution française ?", options: ["1789", "1799", "1804", "1776"], answer: ["1789"] },
+            // ... compléter
+          ],
+          competences: ["Connaître les dates clés", "Comprendre les événements majeurs"]
+        }
+      }
+    },
+    "Sciences": {
+      color: "#4caf50",
+      lessons: {
+        "État de la matière": {
+          quizzes: [
+            { type: "multiple", question: "Quels sont les états de la matière ?", options: ["Solide", "Liquide", "Gazeux", "Plasma"], answer: ["Solide", "Liquide", "Gazeux"] },
+            // ... compléter
+          ],
+          competences: ["Comprendre les états de la matière"]
+        }
+      }
+    }
+  };
+
+  // Variables état
+  let currentCategory = null;
+  let currentLesson = null;
+  let currentQuiz = null;
+  let currentQuestionIndex = 0;
+  let userAnswers = [];
+
+  // Elements DOM
+  const btnLogin = document.getElementById("btn-login");
+  const hamburger = document.getElementById("hamburger");
+  const sidebar = document.getElementById("sidebar");
+  const categoriesList = document.getElementById("categories-list");
+  const lessonsContainer = document.getElementById("lessons");
+  const subLessonsSection = document.getElementById("sub-lessons");
+  const subLessonsList = document.getElementById("sub-lessons-list");
+  const quizContainer = document.getElementById("quiz-container");
+  const quizTitle = document.getElementById("quiz-title");
+  const questionContainer = document.getElementById("question-container");
+  const prevBtn = document.getElementById("prev-question");
+  const nextBtn = document.getElementById("next-question");
+  const finishBtn = document.getElementById("finish-quiz");
+  const resultDiv = document.getElementById("result");
+  const competencesDiv = document.getElementById("competences");
+  const searchBar = document.getElementById("search-bar");
+
+  // Affiche le menu sidebar catégories
+  hamburger.addEventListener("click", () => {
+    sidebar.classList.toggle("open");
+  });
+
+  // Générer la liste des catégories dans sidebar
+  function renderCategories() {
+    categoriesList.innerHTML = "";
+    for (const cat in data) {
+      const li = document.createElement("li");
+      li.textContent = cat;
+      li.style.color = data[cat].color;
+      li.onclick = () => {
+        sidebar.classList.remove("open");
+        showLessons(cat);
+      };
+      categoriesList.appendChild(li);
+    }
+  }
+
+  // Affiche les leçons de la catégorie dans main
+  function showLessons(cat) {
+    currentCategory = cat;
+    currentLesson = null;
+    currentQuiz = null;
+    resultDiv.style.display = "none";
+    competencesDiv.style.display = "none";
+    quizContainer.style.display = "none";
+    subLessonsSection.style.display = "none";
+
+    lessonsContainer.innerHTML = "";
+    const lessons = data[cat].lessons;
+    for (const lesson in lessons) {
+      const div = document.createElement("div");
+      div.className = "lesson " + cat.toLowerCase();
+      div.textContent = lesson;
+      div.style.backgroundColor = data[cat].color;
+      div.onclick = () => showSubLessons(cat, lesson);
+      lessonsContainer.appendChild(div);
+    }
+  }
+
+  // Affiche sous-leçons (quiz sets)
+  function showSubLessons(cat, lesson) {
+    currentLesson = lesson;
+    currentQuiz = null;
+    lessonsContainer.innerHTML = "";
+    subLessonsList.innerHTML = "";
+    resultDiv.style.display = "none";
+    competencesDiv.style.display = "none";
+    quizContainer.style.display = "none";
+
+    subLessonsSection.style.display = "block";
+    const quizzes = data[cat].lessons[lesson].quizzes;
+    for (const [index, quizSet] of quizzes.entries()) {
+      // On crée une ligne qui sert de bouton, ici 30 questions = 1 quiz, donc on peut grouper
+      // Mais comme on a plusieurs quiz dans la leçon, on les affiche tous
+      const li = document.createElement("li");
+      li.textContent = `Quiz ${index + 1} (${quizSet.type || "QCM"})`;
+      li.onclick = () => startQuiz(cat, lesson, index);
+      subLessonsList.appendChild(li);
+    }
+  }
+
+  // Commence un quiz
+  function startQuiz(cat, lesson, quizIndex) {
+    currentQuiz = data[cat].lessons[lesson].quizzes[quizIndex];
+    currentQuestionIndex = 0;
+    userAnswers = [];
+    resultDiv.style.display = "none";
+    competencesDiv.style.display = "none";
+    quizContainer.style.display = "block";
+    subLessonsSection.style.display = "none";
+    lessonsContainer.innerHTML = "";
+    quizTitle.textContent = `${cat} - ${lesson} - Quiz ${quizIndex + 1}`;
+    renderQuestion();
+  }
+
+  // Affiche la question actuelle
+  function renderQuestion() {
+    const quiz = currentQuiz;
+    const qIndex = currentQuestionIndex;
+    let questionData;
+    if (Array.isArray(quiz)) {
+      questionData = quiz[qIndex];
+    } else if (quiz.quizzes) {
+      questionData = quiz.quizzes[qIndex];
+    } else {
+      questionData = quiz;
+    }
+
+    // En cas d'objet unique ou tableau
+    if (!questionData) return;
+
+    questionContainer.innerHTML = "";
+
+    const qDiv = document.createElement("div");
+    qDiv.className = "question";
+    qDiv.textContent = `Q${qIndex + 1}. ${questionData.question}`;
+    questionContainer.appendChild(qDiv);
+
+    const answersDiv = document.createElement("div");
+    answersDiv.className = "answers";
+
+    // Type réponse : single, multiple, truefalse
+    const type = questionData.type || "single";
+
+    const selectedAnswers = userAnswers[qIndex] || [];
+
+    if(type === "truefalse") {
+      ["
